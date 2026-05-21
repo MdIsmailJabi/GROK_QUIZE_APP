@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Browse Quizzes — RuralLearn{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#0a3d1f,#1a5c36);padding:50px 0;color:#fff">
+  <div class="container">
+    <h2 style="font-family:'Baloo 2',cursive;font-weight:800">📝 Browse Quizzes</h2>
+    <p class="opacity-75">Find the perfect quiz. Difficulty adapts to your level automatically.</p>
+    <form method="GET" class="row g-2 mt-3">
+      <div class="col-auto">
+        <select name="subject" class="form-select rounded-pill" onchange="this.form.submit()">
+          <option value="">All Subjects</option>
+          {% for s in subjects %}<option value="{{ s }}" {% if selected_sub==s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <select name="difficulty" class="form-select rounded-pill" onchange="this.form.submit()">
+          <option value="">All Levels</option>
+          {% for d in difficulties %}<option value="{{ d }}" {% if selected_dif==d %}selected{% endif %}>{{ d | title }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <select name="grade" class="form-select rounded-pill" onchange="this.form.submit()">
+          <option value="">All Grades</option>
+          {% for g in grades %}<option value="{{ g }}" {% if selected_grd==g %}selected{% endif %}>Grade {{ g }}</option>{% endfor %}
+        </select>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="container py-4">
+  {% if quizzes %}
+  <p class="text-muted mb-3">Showing {{ quizzes | length }} quiz{% if quizzes | length != 1 %}zes{% endif %}</p>
+  <div class="row g-4">
+    {% for quiz in quizzes %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card border-0 rounded-4 shadow-sm h-100" style="transition:transform 0.3s" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-start justify-content-between mb-3">
+            <div style="font-size:2rem">{% if quiz.subject=='Math' %}➕{% elif quiz.subject=='Science' %}🔬{% elif quiz.subject=='English' %}📖{% elif quiz.subject=='Reasoning' %}🧩{% elif quiz.subject=='Digital' %}💻{% else %}📚{% endif %}</div>
+            <div class="d-flex gap-1 flex-wrap">
+              <span class="badge rounded-pill {% if quiz.difficulty=='easy' %}bg-success{% elif quiz.difficulty=='medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ quiz.difficulty | title }}</span>
+              {% if quiz.id in attempted %}<span class="badge rounded-pill bg-secondary">Done ✓</span>{% endif %}
+            </div>
+          </div>
+          <h6 class="fw-bold">{{ quiz.title }}</h6>
+          <div class="d-flex flex-wrap gap-2 small text-muted mb-3">
+            <span>📚 {{ quiz.subject }}</span>
+            <span>🏫 Grade {{ quiz.grade }}</span>
+            <span>❓ {{ quiz.questions | length }} Questions</span>
+            <span>⏱ {{ quiz.time_limit // 60 }} min</span>
+          </div>
+          <a href="{{ url_for('quiz.start_quiz', quiz_id=quiz.id) }}" class="btn w-100 rounded-pill fw-bold {% if quiz.id in attempted %}btn-outline-success{% else %}btn-success{% endif %}">
+            {% if quiz.id in attempted %}🔄 Retry Quiz{% else %}▶ Start Quiz{% endif %}
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5 text-muted">
+    <div style="font-size:4rem">🔍</div>
+    <h4 class="mt-3">No quizzes found</h4>
+    <p>Try different filters.</p>
+    <a href="{{ url_for('quiz.quiz_list') }}" class="btn btn-outline-success rounded-pill">Clear Filters</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

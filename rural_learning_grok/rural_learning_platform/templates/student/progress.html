@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}My Progress — RuralLearn{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#0a3d1f,#1a5c36);padding:50px 0;color:#fff">
+  <div class="container">
+    <h2 style="font-family:'Baloo 2',cursive;font-weight:800">📊 My Progress Report</h2>
+    <p class="opacity-75">Detailed performance analytics powered by AI</p>
+  </div>
+</div>
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 rounded-4 shadow-sm">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">📈 Score Timeline</h6>
+          <canvas id="timelineChart" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card border-0 rounded-4 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">🔍 Weak Subject Analysis</h6>
+          {% for subj, score in weak_subjects.items() %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small fw-semibold mb-1">
+              <span>{{ subj }}</span>
+              <span class="{% if score < 50 %}text-danger{% elif score < 70 %}text-warning{% else %}text-success{% endif %}">{{ score }}%</span>
+            </div>
+            <div style="height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden">
+              <div style="width:{{ score }}%;height:100%;background:{% if score < 50 %}#ef4444{% elif score < 70 %}#f59e0b{% else %}#10b981{% endif %};border-radius:99px;transition:width 1.2s ease"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card border-0 rounded-4 shadow-sm">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">💡 AI Study Tips</h6>
+          <div class="row g-3">
+            {% for tip in tips %}
+            <div class="col-md-6">
+              <div class="p-3 rounded-3" style="background:#fefce8;border-left:4px solid #f59e0b">{{ tip }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card border-0 rounded-4 shadow-sm">
+        <div class="card-body p-0">
+          <div class="p-4 border-bottom"><h6 class="fw-bold mb-0">📋 All Quiz Results</h6></div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light"><tr><th>Quiz</th><th>Subject</th><th>Difficulty</th><th>Score</th><th>Time</th><th>Date</th></tr></thead>
+              <tbody>
+                {% for r in results | reverse %}
+                <tr>
+                  <td class="fw-semibold">{{ r.quiz.title }}</td>
+                  <td>{{ r.quiz.subject }}</td>
+                  <td><span class="badge {% if r.quiz.difficulty=='easy' %}bg-success{% elif r.quiz.difficulty=='medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ r.quiz.difficulty }}</span></td>
+                  <td class="fw-bold {% if r.score_percent >= 75 %}text-success{% elif r.score_percent >= 50 %}text-warning{% else %}text-danger{% endif %}">{{ r.score_percent }}%</td>
+                  <td class="small text-muted">{{ r.time_taken // 60 }}m {{ r.time_taken % 60 }}s</td>
+                  <td class="small text-muted">{{ r.completed_at.strftime('%d %b %Y') }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const allData = {{ all_results_data | safe }};
+if (allData.length > 0) {
+  const ctx = document.getElementById('timelineChart').getContext('2d');
+  const colors = {'Math':'#10b981','Science':'#3b82f6','English':'#8b5cf6','Reasoning':'#f59e0b','Digital':'#ec4899'};
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: allData.map(d => d.date),
+      datasets: [{
+        label: 'Score %',
+        data: allData.map(d => d.score),
+        borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.08)',
+        fill: true, tension: 0.4, pointRadius: 5, pointBackgroundColor: allData.map(d => colors[d.subject] || '#64748b')
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { min:0, max:100, ticks:{callback:v=>v+'%'} } } }
+  });
+}
+</script>
+{% endblock %}

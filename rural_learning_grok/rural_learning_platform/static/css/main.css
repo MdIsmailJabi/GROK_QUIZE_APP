@@ -1,0 +1,319 @@
+/* ================================================================================
+   main.css — RuralLearn Platform Stylesheet
+   Theme: Rural + Futuristic + Education + India
+   Palette: Green (growth) · Blue (tech) · Orange (India) · White (clean)
+================================================================================ */
+
+/* ── Google Fonts are imported in base.html ── */
+:root {
+  --green-deep:    #065f46;
+  --green-mid:     #10b981;
+  --green-light:   #d1fae5;
+  --blue-deep:     #1e3a8a;
+  --blue-mid:      #3b82f6;
+  --blue-light:    #eff6ff;
+  --orange:        #f59e0b;
+  --orange-deep:   #d97706;
+  --red:           #ef4444;
+  --bg:            #f8fafc;
+  --surface:       #ffffff;
+  --text-primary:  #1e293b;
+  --text-muted:    #64748b;
+  --border:        #e2e8f0;
+  --shadow-sm:     0 2px 15px rgba(0,0,0,0.04);
+  --shadow-md:     0 4px 30px rgba(0,0,0,0.08);
+  --radius-sm:     10px;
+  --radius-md:     16px;
+  --radius-lg:     24px;
+  --radius-xl:     32px;
+}
+
+[data-theme="dark"] {
+  --bg:           #0f172a;
+  --surface:      #1e293b;
+  --text-primary: #f1f5f9;
+  --text-muted:   #94a3b8;
+  --border:       #334155;
+  --shadow-sm:    0 2px 15px rgba(0,0,0,0.3);
+  --shadow-md:    0 4px 30px rgba(0,0,0,0.4);
+}
+
+/* ══════════════════════════════════════════
+   GLOBAL RESETS
+══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans', sans-serif;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  transition: background 0.3s, color 0.3s;
+  line-height: 1.65;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Baloo 2', cursive;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+a { color: var(--green-mid); text-decoration: none; transition: color 0.2s; }
+a:hover { color: var(--green-deep); }
+
+/* ══════════════════════════════════════════
+   NAVBAR
+══════════════════════════════════════════ */
+.rl-navbar {
+  background: linear-gradient(135deg, #0a3d1f 0%, #1a5c36 60%, #0d5c96 100%);
+  padding: 10px 0;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+}
+.rl-navbar .nav-link {
+  color: rgba(255,255,255,0.85) !important;
+  font-weight: 600;
+  padding: 8px 14px !important;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.rl-navbar .nav-link:hover {
+  color: #fff !important;
+  background: rgba(255,255,255,0.12);
+}
+.rl-navbar .dropdown-menu {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 8px;
+}
+.rl-navbar .dropdown-item {
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  transition: all 0.15s;
+}
+.rl-navbar .dropdown-item:hover { background: var(--green-light); color: var(--green-deep); }
+
+/* Brand */
+.brand-icon { font-size: 1.4rem; margin-right: 4px; }
+.brand-text  { font-family: 'Baloo 2', cursive; font-size: 1.3rem; font-weight: 800; color: #fff; }
+.text-accent { color: #f59e0b; }
+
+/* Avatar */
+.avatar-sm {
+  width: 32px; height: 32px; border-radius: 10px;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 800; font-size: 0.85rem;
+}
+
+/* CTA button in nav */
+.btn-accent {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  border: none; color: #fff; font-weight: 700;
+  padding: 8px 20px; border-radius: 10px;
+  transition: all 0.3s;
+}
+.btn-accent:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,158,11,0.4); }
+
+/* ══════════════════════════════════════════
+   SECTION TITLES
+══════════════════════════════════════════ */
+.section-title {
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  color: var(--text-primary);
+}
+
+/* ══════════════════════════════════════════
+   CARDS — General
+══════════════════════════════════════════ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+/* ══════════════════════════════════════════
+   FORMS
+══════════════════════════════════════════ */
+.form-control, .form-select {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  font-size: 0.95rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--green-mid);
+  box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+  background: var(--surface);
+  color: var(--text-primary);
+  outline: none;
+}
+
+/* ══════════════════════════════════════════
+   BUTTONS — Overrides
+══════════════════════════════════════════ */
+.btn-success {
+  background: linear-gradient(135deg, var(--green-mid), var(--blue-mid));
+  border: none; font-weight: 600;
+}
+.btn-success:hover { opacity: 0.9; transform: translateY(-1px); }
+
+/* ══════════════════════════════════════════
+   BADGES / CHIPS
+══════════════════════════════════════════ */
+.badge { font-weight: 600; }
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+.rl-footer {
+  background: #0f172a;
+  color: #94a3b8;
+}
+.footer-link {
+  color: #94a3b8;
+  transition: color 0.2s;
+  display: block;
+  margin-bottom: 6px;
+}
+.footer-link:hover { color: var(--green-mid); }
+
+/* ══════════════════════════════════════════
+   DARK MODE OVERRIDES
+══════════════════════════════════════════ */
+[data-theme="dark"] .card { background: var(--surface); border-color: var(--border); }
+[data-theme="dark"] .table { color: var(--text-primary); }
+[data-theme="dark"] .table-light th { background: #0f172a; color: #94a3b8; }
+[data-theme="dark"] .table-hover > tbody > tr:hover > td { background: rgba(255,255,255,0.04); }
+[data-theme="dark"] .form-control, [data-theme="dark"] .form-select { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+[data-theme="dark"] .modal-content { background: var(--surface); color: var(--text-primary); }
+[data-theme="dark"] .dropdown-menu { background: var(--surface); border-color: var(--border); }
+[data-theme="dark"] .dropdown-item { color: var(--text-primary); }
+[data-theme="dark"] .alert { background: var(--surface); color: var(--text-primary); }
+
+/* ══════════════════════════════════════════
+   GLASSMORPHISM UTILITY
+══════════════════════════════════════════ */
+.glass {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-lg);
+}
+
+/* ══════════════════════════════════════════
+   SCROLL ANIMATIONS
+══════════════════════════════════════════ */
+.fade-in-up {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.fade-in-up.visible { opacity: 1; transform: translateY(0); }
+
+/* ══════════════════════════════════════════
+   LOW BANDWIDTH MODE
+══════════════════════════════════════════ */
+body.low-bandwidth * {
+  animation: none !important;
+  transition: none !important;
+  background-image: none !important;
+}
+body.low-bandwidth .hero-section {
+  background: #065f46 !important;
+}
+
+/* ══════════════════════════════════════════
+   LARGE FONT MODE (Accessibility)
+══════════════════════════════════════════ */
+body.large-font { font-size: 120%; }
+body.large-font .q-text { font-size: 1.3rem; }
+
+/* ══════════════════════════════════════════
+   RESPONSIVE HELPERS
+══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .section-title { font-size: 1.6rem; }
+  .rl-navbar .btn-accent { display: none; }
+  .hero-section { min-height: 70vh; }
+}
+
+/* ══════════════════════════════════════════
+   PRINT STYLES (for PDF certificates)
+══════════════════════════════════════════ */
+@media print {
+  .rl-navbar, footer, .btn { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+}
+
+/* ══════════════════════════════════════════
+   SCROLLBAR
+══════════════════════════════════════════ */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--green-mid); }
+
+/* ══════════════════════════════════════════
+   QUIZ SPECIFIC
+══════════════════════════════════════════ */
+.quiz-option-radio:checked + label {
+  border-color: var(--green-mid) !important;
+  background: var(--green-light) !important;
+}
+
+/* ══════════════════════════════════════════
+   LOADING SPINNER
+══════════════════════════════════════════ */
+.rl-spinner {
+  width: 40px; height: 40px;
+  border: 4px solid var(--green-light);
+  border-top-color: var(--green-mid);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ══════════════════════════════════════════
+   CHATBOT BUBBLE
+══════════════════════════════════════════ */
+.chatbot-btn {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--green-mid), var(--blue-mid));
+  border: none; color: #fff; font-size: 1.4rem;
+  box-shadow: 0 8px 25px rgba(16,185,129,0.4);
+  cursor: pointer; z-index: 999;
+  transition: transform 0.3s;
+}
+.chatbot-btn:hover { transform: scale(1.1); }
+.chatbot-window {
+  position: fixed;
+  bottom: 90px; right: 24px;
+  width: 320px; max-height: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  z-index: 1000;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.chatbot-window.open { display: flex; }
+.chatbot-header { background: linear-gradient(135deg, var(--green-mid), var(--blue-mid)); padding: 14px 18px; color: #fff; font-weight: 700; font-size: 0.9rem; }
+.chatbot-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.chat-msg { padding: 8px 12px; border-radius: 12px; font-size: 0.85rem; max-width: 85%; }
+.chat-msg.bot { background: var(--green-light); color: var(--green-deep); align-self: flex-start; }
+.chat-msg.user { background: var(--blue-mid); color: #fff; align-self: flex-end; }
+.chatbot-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); }
+.chatbot-input input { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; background: var(--bg); color: var(--text-primary); }
+.chatbot-input button { background: var(--green-mid); border: none; color: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; }

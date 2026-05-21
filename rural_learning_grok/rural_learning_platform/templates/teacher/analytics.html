@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Student Analytics — RuralLearn{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#1e3a8a,#0d5c96);padding:50px 0;color:#fff">
+  <div class="container"><h2 style="font-family:'Baloo 2',cursive;font-weight:800">📊 Student Analytics</h2></div>
+</div>
+<div class="container py-4">
+  <div class="card border-0 rounded-4 shadow-sm">
+    <div class="card-body p-0">
+      <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0">Student Performance Report</h6>
+        <button class="btn btn-sm btn-outline-success rounded-pill" onclick="downloadCSV()">⬇ Download CSV</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0" id="reportTable">
+          <thead class="table-light"><tr><th>#</th><th>Student</th><th>Grade</th><th>Avg Score</th><th>Total Quizzes</th><th>Coins</th><th>Level</th><th>Streak</th><th>Performance</th></tr></thead>
+          <tbody>
+            {% for r in student_reports %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td class="fw-semibold">{{ r.name }}</td>
+              <td>{{ r.grade }}</td>
+              <td class="fw-bold {% if r.avg_score >= 75 %}text-success{% elif r.avg_score >= 50 %}text-warning{% else %}text-danger{% endif %}">{{ r.avg_score }}%</td>
+              <td>{{ r.total_quizzes }}</td>
+              <td>🪙 {{ r.coins }}</td>
+              <td>⚡ {{ r.level }}</td>
+              <td>🔥 {{ r.streak }}</td>
+              <td>
+                <div style="width:80px;height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden">
+                  <div style="width:{{ r.avg_score }}%;height:100%;background:{% if r.avg_score >= 75 %}#10b981{% elif r.avg_score >= 50 %}#f59e0b{% else %}#ef4444{% endif %};border-radius:99px"></div>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="text-center text-muted py-4">No student data available.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function downloadCSV() {
+  const rows = [['Name','Grade','Avg Score','Quizzes','Coins','Level']];
+  const data = {{ reports_json | safe }};
+  data.forEach(r => rows.push([r.name, r.grade, r.avg_score, r.total_quizzes, r.coins, r.level]));
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv,' + encodeURIComponent(csv);
+  a.download = 'student_report.csv';
+  a.click();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,21 @@
+# ============================================================
+#  RuralLearn — Python Dependencies
+# ============================================================
+
+# Web Framework
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-Bcrypt==1.0.1
+Werkzeug==3.0.1
+
+# AI / Grok API
+requests==2.31.0
+python-dotenv==1.0.0
+
+# ML
+numpy==1.26.2
+scikit-learn==1.3.2
+
+# Caching
+cachetools==5.3.2

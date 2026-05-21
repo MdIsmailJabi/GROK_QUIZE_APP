@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard — RuralLearn{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#0a3d1f,#1a5c36);padding:50px 0;color:#fff;text-align:center">
+  <div class="container">
+    <h2 style="font-family:'Baloo 2',cursive;font-weight:800">🏆 Village Leaderboard</h2>
+    <p class="opacity-75">Top performers across all schools</p>
+  </div>
+</div>
+<div class="container py-4" style="max-width:800px">
+  <div class="card border-0 rounded-4 shadow-sm">
+    <div class="card-body p-0">
+      {% for student, user in top_students %}
+      <div class="d-flex align-items-center gap-4 p-4 {% if not loop.last %}border-bottom{% endif %}" style="{% if loop.index <= 3 %}background:{% if loop.index==1 %}#fffbeb{% elif loop.index==2 %}#f8fafc{% else %}#fff7ed{% endif %}{% endif %}">
+        <div style="font-size:{% if loop.index <= 3 %}2rem{% else %}1.2rem{% endif %};font-weight:800;min-width:40px;text-align:center;color:{% if loop.index==1 %}#f59e0b{% elif loop.index==2 %}#94a3b8{% elif loop.index==3 %}#b45309{% else %}#94a3b8{% endif %}">
+          {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}#{{ loop.index }}{% endif %}
+        </div>
+        <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#10b981,#3b82f6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.1rem;flex-shrink:0">{{ user.name[0] }}</div>
+        <div class="flex-grow-1">
+          <div class="fw-bold">{{ user.name }}</div>
+          <div class="small text-muted">Grade {{ student.grade }} · Level {{ student.level }}</div>
+        </div>
+        <div class="text-end">
+          <div class="fw-bold text-success">{{ student.xp }} XP</div>
+          <div class="small text-muted">🪙 {{ student.coins }} coins</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

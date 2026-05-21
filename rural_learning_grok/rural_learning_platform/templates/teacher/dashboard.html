@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard — RuralLearn{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#1e3a8a,#0d5c96);padding:50px 0;color:#fff">
+  <div class="container">
+    <h2 style="font-family:'Baloo 2',cursive;font-weight:800">👩‍🏫 Teacher Dashboard</h2>
+    <p class="opacity-75">Welcome, {{ current_user.name }} · {{ teacher.subject }} Teacher</p>
+    <div class="row g-3 mt-2">
+      {% for label, val, icon in [('My Quizzes', total_quizzes, '📝'), ('Students', total_students, '🎓'), ('School', teacher.school.name if teacher.school else 'N/A', '🏫'), ('Subject', teacher.subject, '📚')] %}
+      <div class="col-6 col-md-3">
+        <div style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:18px;text-align:center;backdrop-filter:blur(10px)">
+          <div style="font-size:1.8rem">{{ icon }}</div>
+          <div style="font-family:'Baloo 2',cursive;font-size:1.6rem;font-weight:800">{{ val }}</div>
+          <div style="font-size:0.78rem;opacity:0.7">{{ label }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<div class="container py-4">
+  <div class="row g-4">
+    <!-- Quick Actions -->
+    <div class="col-12">
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{{ url_for('teacher.create_quiz') }}" class="btn btn-success rounded-pill fw-bold px-4">➕ Create New Quiz</a>
+        <a href="{{ url_for('teacher.analytics') }}" class="btn btn-outline-primary rounded-pill px-4">📊 Student Analytics</a>
+
+    <!-- ══ GROK AI QUIZ GENERATOR ════════════════════════════ -->
+    <div class="col-12">
+      <div class="card border-0 rounded-4 shadow-sm" style="border-left:4px solid #8b5cf6 !important;overflow:hidden">
+        <div class="card-body p-0">
+          <div class="p-4" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe)">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+              <div>
+                <h6 class="fw-bold mb-1" style="font-family:'Baloo 2',cursive;font-size:1.1rem">
+                  🤖 AI Quiz Generator — Powered by Grok xAI
+                </h6>
+                <p class="text-muted small mb-0">Enter a topic and let Grok AI instantly generate MCQ questions for your students</p>
+              </div>
+              <button class="btn rounded-pill fw-bold px-4" style="background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border:none"
+                      data-bs-toggle="collapse" data-bs-target="#aiQuizPanel">
+                ✨ Generate with AI
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Generator Panel -->
+          <div class="collapse" id="aiQuizPanel">
+            <div class="p-4 border-top">
+              <div class="row g-3">
+                <!-- Form -->
+                <div class="col-lg-4">
+                  <h6 class="fw-bold mb-3">⚙️ Quiz Parameters</h6>
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold small">Topic / Chapter</label>
+                    <input type="text" id="aiTopic" class="form-control rounded-3" placeholder="e.g. Photosynthesis, Fractions, Grammar">
+                  </div>
+                  <div class="row g-2 mb-3">
+                    <div class="col-6">
+                      <label class="form-label fw-semibold small">Class / Grade</label>
+                      <select id="aiGrade" class="form-select rounded-3">
+                        {% for g in range(6, 13) %}
+                        <option value="{{ g }}">Grade {{ g }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label fw-semibold small">No. of Questions</label>
+                      <select id="aiCount" class="form-select rounded-3">
+                        <option value="3">3 Questions</option>
+                        <option value="5" selected>5 Questions</option>
+                        <option value="8">8 Questions</option>
+                        <option value="10">10 Questions</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold small">Language</label>
+                    <select id="aiLang" class="form-select rounded-3">
+                      <option value="English">English</option>
+                      <option value="Hindi">Hindi</option>
+                      <option value="Kannada">Kannada</option>
+                    </select>
+                  </div>
+                  <button class="btn w-100 rounded-3 fw-bold py-2" id="genBtn"
+                          style="background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border:none"
+                          onclick="generateAIQuiz()">
+                    🚀 Generate Questions with Grok
+                  </button>
+                  <p class="text-muted small text-center mt-2">⚡ Usually takes 5–10 seconds</p>
+                </div>
+
+                <!-- Generated Questions Preview -->
+                <div class="col-lg-8">
+                  <div id="aiQuizStatus" class="text-center text-muted py-4" style="font-size:0.88rem">
+                    👆 Fill the form and click Generate to create AI-powered MCQs
+                  </div>
+                  <div id="aiQuizResult" style="display:none">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                      <h6 class="fw-bold mb-0">📋 Generated Questions Preview</h6>
+                      <div class="d-flex gap-2">
+                        <select id="saveToQuizSelect" class="form-select form-select-sm rounded-3" style="width:auto">
+                          <option value="">Save to quiz...</option>
+                          {% for qs in quiz_stats %}
+                          <option value="{{ qs.id }}">{{ qs.title }}</option>
+                          {% endfor %}
+                        </select>
+                        <button class="btn btn-sm btn-success rounded-pill fw-bold" onclick="saveAIQuestions()">💾 Save</button>
+                      </div>
+                    </div>
+                    <div id="aiQuizPreview" style="max-height:350px;overflow-y:auto"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      </div>
+    </div>
+
+    <!-- Subject Performance Chart -->
+    <div class="col-lg-5">
+      <div class="card border-0 rounded-4 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">📊 School Subject Performance</h6>
+          <canvas id="subjChart" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Quizzes -->
+    <div class="col-lg-7">
+      <div class="card border-0 rounded-4 shadow-sm h-100">
+        <div class="card-body p-0">
+          <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0">📝 My Quizzes</h6>
+            <a href="{{ url_for('teacher.create_quiz') }}" class="btn btn-sm btn-success rounded-pill">+ New</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light"><tr><th>Title</th><th>Subject</th><th>Difficulty</th><th>Attempts</th><th>Avg Score</th><th>Actions</th></tr></thead>
+              <tbody>
+                {% for qs in quiz_stats %}
+                <tr>
+                  <td class="fw-semibold">{{ qs.title }}</td>
+                  <td>{{ qs.subject }}</td>
+                  <td><span class="badge {% if qs.difficulty=='easy' %}bg-success{% elif qs.difficulty=='medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ qs.difficulty }}</span></td>
+                  <td>{{ qs.attempts }}</td>
+                  <td class="fw-bold {% if qs.avg_score >= 70 %}text-success{% else %}text-warning{% endif %}">{{ qs.avg_score }}%</td>
+                  <td><a href="{{ url_for('teacher.add_question', quiz_id=qs.id) }}" class="btn btn-sm btn-outline-primary rounded-pill">Manage</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No quizzes yet. <a href="{{ url_for('teacher.create_quiz') }}">Create one!</a></td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Performance Table -->
+    <div class="col-12">
+      <div class="card border-0 rounded-4 shadow-sm">
+        <div class="card-body p-0">
+          <div class="p-4 border-bottom"><h6 class="fw-bold mb-0">🎓 Students at {{ teacher.school.name if teacher.school else 'Your School' }}</h6></div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light"><tr><th>Student</th><th>Grade</th><th>Avg Score</th><th>Quizzes</th><th>Level</th><th>Streak</th></tr></thead>
+              <tbody>
+                {% for s in school_students %}
+                <tr>
+                  <td class="fw-semibold">{{ s.user.name }}</td>
+                  <td>{{ s.grade }}</td>
+                  <td class="fw-bold {% if s.avg_score >= 70 %}text-success{% elif s.avg_score >= 50 %}text-warning{% else %}text-danger{% endif %}">{{ s.avg_score }}%</td>
+                  <td>{{ s.total_quizzes }}</td>
+                  <td>⚡ {{ s.level }}</td>
+                  <td>🔥 {{ s.streak }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No students enrolled yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const subjAvg = {{ subject_avg | safe }};
+const keys = Object.keys(subjAvg);
+if (keys.length > 0) {
+  const ctx = document.getElementById('subjChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: keys,
+      datasets: [{ data: keys.map(k => subjAvg[k]), backgroundColor: ['#10b981','#3b82f6','#8b5cf6','#f59e0b','#ef4444','#06b6d4'], borderWidth: 2 }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+}
+
+// ══════════════════════════════════════════
+//  GROK AI QUIZ GENERATOR
+// ══════════════════════════════════════════
+let generatedQuestions = [];
+
+async function generateAIQuiz() {
+  const topic = document.getElementById('aiTopic').value.trim();
+  const grade = document.getElementById('aiGrade').value;
+  const count = document.getElementById('aiCount').value;
+  const lang  = document.getElementById('aiLang').value;
+  const genBtn= document.getElementById('genBtn');
+
+  if (!topic) {
+    alert('⚠️ Please enter a topic first!');
+    document.getElementById('aiTopic').focus();
+    return;
+  }
+
+  // Loading state
+  genBtn.disabled = true;
+  genBtn.textContent = '⏳ Grok is generating...';
+  document.getElementById('aiQuizStatus').innerHTML = `
+    <div class="d-flex flex-column align-items-center py-4 gap-3">
+      <div style="width:44px;height:44px;border:4px solid #e2e8f0;border-top-color:#7c3aed;border-radius:50%;animation:spin 0.8s linear infinite"></div>
+      <div class="fw-semibold" style="color:#7c3aed">🤖 Grok is creating ${count} questions on "${topic}"...</div>
+      <div class="text-muted small">This usually takes 5–10 seconds</div>
+    </div>
+    <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+  `;
+  document.getElementById('aiQuizResult').style.display = 'none';
+
+  try {
+    const res = await fetch('/api/generate-quiz', {
+      method:  'POST',
+      headers: {'Content-Type': 'application/json'},
+      body:    JSON.stringify({ topic, grade, count: parseInt(count), language: lang })
+    });
+    const data = await res.json();
+
+    genBtn.disabled = false;
+    genBtn.textContent = '🚀 Generate Questions with Grok';
+
+    if (data.success && data.questions.length > 0) {
+      generatedQuestions = data.questions;
+      renderQuizPreview(data.questions, topic);
+      document.getElementById('aiQuizStatus').innerHTML = '';
+      document.getElementById('aiQuizResult').style.display = 'block';
+    } else {
+      document.getElementById('aiQuizStatus').innerHTML = `
+        <div class="text-danger p-3 rounded-3" style="background:#fef2f2">
+          ❌ ${data.error || 'Could not generate questions. Try again.'}
+        </div>`;
+    }
+  } catch (err) {
+    genBtn.disabled = false;
+    genBtn.textContent = '🚀 Generate Questions with Grok';
+    document.getElementById('aiQuizStatus').innerHTML = `
+      <div class="text-danger p-3 rounded-3" style="background:#fef2f2">
+        📵 Connection error. Check your internet and try again.
+      </div>`;
+  }
+}
+
+function renderQuizPreview(questions, topic) {
+  const container = document.getElementById('aiQuizPreview');
+  const diffColors = { easy: '#10b981', medium: '#f59e0b', hard: '#ef4444' };
+
+  container.innerHTML = questions.map((q, i) => `
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:12px">
+      <div class="d-flex align-items-start gap-2 mb-2">
+        <span style="background:#7c3aed;color:#fff;border-radius:8px;padding:2px 10px;font-size:0.75rem;font-weight:700;flex-shrink:0">Q${i+1}</span>
+        <span class="badge rounded-pill" style="background:${diffColors[q.difficulty]||'#64748b'}15;color:${diffColors[q.difficulty]||'#64748b'};border:1px solid ${diffColors[q.difficulty]||'#e2e8f0'};font-size:0.72rem">${q.difficulty||'medium'}</span>
+      </div>
+      <p class="fw-semibold small mb-2">${q.question}</p>
+      <div class="row g-1 mb-2">
+        ${['A','B','C','D'].map(opt => {
+          const val = q['option_'+opt.toLowerCase()];
+          if (!val) return '';
+          const isCorrect = q.correct === opt;
+          return `<div class="col-6"><div style="padding:6px 10px;border-radius:8px;font-size:0.8rem;border:1px solid ${isCorrect?'#10b981':'#e2e8f0'};background:${isCorrect?'#f0fdf4':'#fff'}"><strong>${opt}.</strong> ${val} ${isCorrect?'✅':''}</div></div>`;
+        }).join('')}
+      </div>
+      ${q.explanation ? `<div style="background:#fffbeb;border-left:3px solid #f59e0b;padding:8px 12px;border-radius:0 8px 8px 0;font-size:0.78rem;color:#78350f">💡 ${q.explanation}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+async function saveAIQuestions() {
+  const quizId = document.getElementById('saveToQuizSelect').value;
+  if (!quizId) {
+    alert('⚠️ Please select a quiz to save to!');
+    return;
+  }
+  if (!generatedQuestions.length) {
+    alert('⚠️ No generated questions to save!');
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/generate-quiz/save', {
+      method:  'POST',
+      headers: {'Content-Type': 'application/json'},
+      body:    JSON.stringify({ quiz_id: parseInt(quizId), questions: generatedQuestions })
+    });
+    const data = await res.json();
+    if (data.success) {
+      alert(`✅ ${data.saved} questions saved successfully to your quiz!`);
+      generatedQuestions = [];
+      document.getElementById('aiQuizResult').style.display = 'none';
+      document.getElementById('aiQuizStatus').innerHTML = '<div class="text-success text-center py-3">✅ Questions saved! View them in Manage Quiz.</div>';
+    } else {
+      alert('❌ Save failed: ' + (data.error || 'Unknown error'));
+    }
+  } catch {
+    alert('📵 Could not save. Check connection and try again.');
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}RuralLearn — Empowering India{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Noto+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}"/>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ═══════ NAVBAR ═══════ -->
+<nav class="navbar navbar-expand-lg rl-navbar sticky-top">
+  <div class="container">
+    <!-- Brand -->
+    <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+      <span class="brand-icon">🌾</span>
+      <span class="brand-text">Rural<span class="text-accent">Learn</span></span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <i class="bi bi-list fs-4 text-white"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('quiz.quiz_list') }}">Quizzes</a></li>
+
+        {% if current_user.is_authenticated %}
+          {% if current_user.role == 'student' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('student.leaderboard') }}">🏆 Leaderboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('student.progress') }}">📊 Progress</a></li>
+          {% elif current_user.role == 'teacher' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('teacher.dashboard') }}">Teacher Panel</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('teacher.analytics') }}">Analytics</a></li>
+          {% elif current_user.role == 'admin' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+          {% endif %}
+
+          <!-- Language Toggle -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+              🌐 <span id="langLabel">EN</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" onclick="setLanguage('en')">🇬🇧 English</a></li>
+              <li><a class="dropdown-item" onclick="setLanguage('hi')">🇮🇳 हिंदी</a></li>
+              <li><a class="dropdown-item" onclick="setLanguage('kn')">🏳️ ಕನ್ನಡ</a></li>
+            </ul>
+          </li>
+
+          <!-- Dark Mode -->
+          <li class="nav-item">
+            <button class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="toggleTheme()">
+              <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+            </button>
+          </li>
+
+          <!-- User Menu -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+              <span class="avatar-sm">{{ current_user.name[0].upper() }}</span>
+              <span class="d-none d-lg-inline">{{ current_user.name.split()[0] }}</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><span class="dropdown-item-text text-muted small">{{ current_user.email }}</span></li>
+              <li><hr class="dropdown-divider"/></li>
+              <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                <i class="bi bi-box-arrow-right me-2"></i>Logout
+              </a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Login</a></li>
+          <li class="nav-item">
+            <a class="btn btn-accent ms-2" href="{{ url_for('auth.register') }}">Get Started →</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════ FLASH MESSAGES ═══════ -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container mt-3">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ═══════ MAIN CONTENT ═══════ -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer class="rl-footer mt-5">
+  <div class="container">
+    <div class="row g-4 py-5">
+      <div class="col-lg-4">
+        <h5 class="fw-bold mb-3">🌾 RuralLearn</h5>
+        <p class="text-muted small">Empowering rural India through intelligent, personalized education. Every child deserves quality learning.</p>
+        <div class="d-flex gap-3 mt-3">
+          <span class="badge bg-success">Karnataka</span>
+          <span class="badge bg-primary">AI Powered</span>
+          <span class="badge bg-warning text-dark">Free Forever</span>
+        </div>
+      </div>
+      <div class="col-lg-2">
+        <h6 class="fw-bold mb-3">Platform</h6>
+        <ul class="list-unstyled small">
+          <li><a href="{{ url_for('index') }}" class="footer-link">Home</a></li>
+          <li><a href="{{ url_for('quiz.quiz_list') }}" class="footer-link">Quizzes</a></li>
+          <li><a href="{{ url_for('auth.register') }}" class="footer-link">Register</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
+        <h6 class="fw-bold mb-3">Impact Stats</h6>
+        <div class="small text-muted">
+          <div>📚 6+ Subjects Covered</div>
+          <div>🏫 Multiple Schools</div>
+          <div>🌐 3 Languages Supported</div>
+          <div>📱 Mobile First Design</div>
+        </div>
+      </div>
+      <div class="col-lg-3">
+        <h6 class="fw-bold mb-3">For Students</h6>
+        <p class="text-muted small">Free access · Adaptive quizzes · Earn badges · Track your growth</p>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-accent btn-sm">Join Free →</a>
+      </div>
+    </div>
+    <hr class="border-secondary"/>
+    <div class="row align-items-center pb-3">
+      <div class="col text-muted small">
+        © 2024 RuralLearn | Built for India's Rural Future 🇮🇳
+      </div>
+      <div class="col-auto small text-muted">Made with ❤️ for Karnataka's Students</div>
+    </div>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

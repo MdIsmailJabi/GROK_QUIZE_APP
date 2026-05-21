@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard — RuralLearn{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#1e3a8a,#0d5c96);padding:50px 0;color:#fff">
+  <div class="container">
+    <h2 style="font-family:'Baloo 2',cursive;font-weight:800">👩‍🏫 Teacher Dashboard</h2>
+    <p class="opacity-75">Welcome, {{ current_user.name }} · {{ teacher.subject }} Teacher</p>
+    <div class="row g-3 mt-2">
+      {% for label, val, icon in [('My Quizzes', total_quizzes, '📝'), ('Students', total_students, '🎓'), ('School', teacher.school.name if teacher.school else 'N/A', '🏫'), ('Subject', teacher.subject, '📚')] %}
+      <div class="col-6 col-md-3">
+        <div style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:18px;text-align:center;backdrop-filter:blur(10px)">
+          <div style="font-size:1.8rem">{{ icon }}</div>
+          <div style="font-family:'Baloo 2',cursive;font-size:1.6rem;font-weight:800">{{ val }}</div>
+          <div style="font-size:0.78rem;opacity:0.7">{{ label }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<div class="container py-4">
+  <div class="row g-4">
+    <!-- Quick Actions -->
+    <div class="col-12">
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{{ url_for('teacher.create_quiz') }}" class="btn btn-success rounded-pill fw-bold px-4">➕ Create New Quiz</a>
+        <a href="{{ url_for('teacher.analytics') }}" class="btn btn-outline-primary rounded-pill px-4">📊 Student Analytics</a>
+      </div>
+    </div>
+
+    <!-- Subject Performance Chart -->
+    <div class="col-lg-5">
+      <div class="card border-0 rounded-4 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">📊 School Subject Performance</h6>
+          <canvas id="subjChart" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Quizzes -->
+    <div class="col-lg-7">
+      <div class="card border-0 rounded-4 shadow-sm h-100">
+        <div class="card-body p-0">
+          <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0">📝 My Quizzes</h6>
+            <a href="{{ url_for('teacher.create_quiz') }}" class="btn btn-sm btn-success rounded-pill">+ New</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light"><tr><th>Title</th><th>Subject</th><th>Difficulty</th><th>Attempts</th><th>Avg Score</th><th>Actions</th></tr></thead>
+              <tbody>
+                {% for qs in quiz_stats %}
+                <tr>
+                  <td class="fw-semibold">{{ qs.title }}</td>
+                  <td>{{ qs.subject }}</td>
+                  <td><span class="badge {% if qs.difficulty=='easy' %}bg-success{% elif qs.difficulty=='medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ qs.difficulty }}</span></td>
+                  <td>{{ qs.attempts }}</td>
+                  <td class="fw-bold {% if qs.avg_score >= 70 %}text-success{% else %}text-warning{% endif %}">{{ qs.avg_score }}%</td>
+                  <td><a href="{{ url_for('teacher.add_question', quiz_id=qs.id) }}" class="btn btn-sm btn-outline-primary rounded-pill">Manage</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No quizzes yet. <a href="{{ url_for('teacher.create_quiz') }}">Create one!</a></td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Performance Table -->
+    <div class="col-12">
+      <div class="card border-0 rounded-4 shadow-sm">
+        <div class="card-body p-0">
+          <div class="p-4 border-bottom"><h6 class="fw-bold mb-0">🎓 Students at {{ teacher.school.name if teacher.school else 'Your School' }}</h6></div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light"><tr><th>Student</th><th>Grade</th><th>Avg Score</th><th>Quizzes</th><th>Level</th><th>Streak</th></tr></thead>
+              <tbody>
+                {% for s in school_students %}
+                <tr>
+                  <td class="fw-semibold">{{ s.user.name }}</td>
+                  <td>{{ s.grade }}</td>
+                  <td class="fw-bold {% if s.avg_score >= 70 %}text-success{% elif s.avg_score >= 50 %}text-warning{% else %}text-danger{% endif %}">{{ s.avg_score }}%</td>
+                  <td>{{ s.total_quizzes }}</td>
+                  <td>⚡ {{ s.level }}</td>
+                  <td>🔥 {{ s.streak }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No students enrolled yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const subjAvg = {{ subject_avg | safe }};
+const keys = Object.keys(subjAvg);
+if (keys.length > 0) {
+  const ctx = document.getElementById('subjChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: keys,
+      datasets: [{ data: keys.map(k => subjAvg[k]), backgroundColor: ['#10b981','#3b82f6','#8b5cf6','#f59e0b','#ef4444','#06b6d4'], borderWidth: 2 }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Register — RuralLearn{% endblock %}
+{% block content %}
+<div style="min-height:80vh;display:flex;align-items:center;background:linear-gradient(135deg,#f0fdf4,#eff6ff);padding:40px 0">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="text-center mb-4">
+          <div style="font-size:3rem">🌱</div>
+          <h3 style="font-family:'Baloo 2',cursive;font-weight:800">Join RuralLearn</h3>
+          <p class="text-muted">Free forever · No credit card needed</p>
+        </div>
+        <div class="card border-0 rounded-4 shadow">
+          <div class="card-body p-4">
+            <form method="POST">
+              <div class="mb-3">
+                <label class="form-label fw-semibold">I am a...</label>
+                <div class="d-flex gap-2">
+                  <input type="radio" name="role" id="r_student" value="student" class="d-none" checked onchange="toggleFields()">
+                  <label for="r_student" class="flex-fill text-center py-2 rounded-3 border fw-semibold" style="cursor:pointer">🎓 Student</label>
+                  <input type="radio" name="role" id="r_teacher" value="teacher" class="d-none" onchange="toggleFields()">
+                  <label for="r_teacher" class="flex-fill text-center py-2 rounded-3 border fw-semibold" style="cursor:pointer">👩‍🏫 Teacher</label>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Full Name</label>
+                <input type="text" name="name" class="form-control rounded-3" placeholder="Your full name" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Email Address</label>
+                <input type="email" name="email" class="form-control rounded-3" placeholder="your@email.com" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Password</label>
+                <input type="password" name="password" class="form-control rounded-3" placeholder="Min 6 characters" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">School</label>
+                <select name="school_id" class="form-select rounded-3">
+                  <option value="">Select School</option>
+                  {% for school in schools %}
+                  <option value="{{ school.id }}">{{ school.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div id="studentFields" class="mb-3">
+                <label class="form-label fw-semibold">Grade</label>
+                <select name="grade" class="form-select rounded-3">
+                  {% for g in range(6,13) %}<option value="{{ g }}">Grade {{ g }}</option>{% endfor %}
+                </select>
+              </div>
+              <div id="teacherFields" class="mb-3" style="display:none">
+                <label class="form-label fw-semibold">Subject</label>
+                <select name="subject" class="form-select rounded-3">
+                  {% for s in ['Math','Science','English','Reasoning','Digital','History','Geography'] %}
+                  <option value="{{ s }}">{{ s }}</option>{% endfor %}
+                </select>
+              </div>
+              <button type="submit" class="btn w-100 rounded-3 fw-bold py-2" style="background:linear-gradient(135deg,#10b981,#3b82f6);border:none;color:#fff">
+                🚀 Create Free Account
+              </button>
+            </form>
+            <div class="text-center text-muted small mt-3">
+              Already have an account? <a href="{{ url_for('auth.login') }}" class="text-success fw-semibold">Login →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleFields() {
+  const isTeacher = document.getElementById('r_teacher').checked;
+  document.getElementById('studentFields').style.display = isTeacher ? 'none' : 'block';
+  document.getElementById('teacherFields').style.display = isTeacher ? 'block' : 'none';
+}
+</script>
+{% endblock %}

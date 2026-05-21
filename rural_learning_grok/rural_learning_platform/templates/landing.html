@@ -1,0 +1,472 @@
+{% extends "base.html" %}
+{% block title %}RuralLearn — Empowering Rural India Through AI Education{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Hero Section ─────────────────────────── */
+.hero-section {
+  background: linear-gradient(135deg, #0a3d1f 0%, #1a5c36 40%, #0d5c96 100%);
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 30px;
+  padding: 6px 18px;
+  font-size: 0.85rem;
+  color: #fff;
+  margin-bottom: 24px;
+  animation: fadeInDown 0.8s ease;
+}
+.hero-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.2;
+  animation: fadeInUp 0.8s ease 0.2s both;
+}
+.hero-title .highlight {
+  background: linear-gradient(90deg, #f59e0b, #ef4444);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-subtitle {
+  color: rgba(255,255,255,0.8);
+  font-size: 1.15rem;
+  max-width: 540px;
+  animation: fadeInUp 0.8s ease 0.4s both;
+}
+.hero-cta {
+  animation: fadeInUp 0.8s ease 0.6s both;
+}
+.btn-hero-primary {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  border: none;
+  color: #fff;
+  font-weight: 700;
+  padding: 14px 32px;
+  border-radius: 12px;
+  font-size: 1rem;
+  transition: all 0.3s;
+  box-shadow: 0 8px 30px rgba(245,158,11,0.4);
+}
+.btn-hero-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(245,158,11,0.5);
+  color: #fff;
+}
+.btn-hero-outline {
+  border: 2px solid rgba(255,255,255,0.5);
+  color: #fff;
+  font-weight: 600;
+  padding: 13px 28px;
+  border-radius: 12px;
+  background: transparent;
+  transition: all 0.3s;
+}
+.btn-hero-outline:hover {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border-color: #fff;
+}
+
+/* ── Floating Cards ───────────────────────── */
+.hero-float-card {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px;
+  padding: 20px;
+  color: #fff;
+  animation: float 6s ease-in-out infinite;
+}
+.hero-float-card:nth-child(2) { animation-delay: -2s; }
+.hero-float-card:nth-child(3) { animation-delay: -4s; }
+
+/* ── Stats Counter ────────────────────────── */
+.stats-section { background: #fff; padding: 60px 0; }
+.stat-card {
+  text-align: center;
+  padding: 30px 20px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #f0fdf4, #e0f2fe);
+  border: 1px solid #d1fae5;
+  transition: transform 0.3s;
+}
+.stat-card:hover { transform: translateY(-5px); }
+.stat-number {
+  font-family: 'Baloo 2', cursive;
+  font-size: 2.8rem;
+  font-weight: 800;
+  color: #065f46;
+}
+.stat-label { color: #64748b; font-size: 0.9rem; font-weight: 600; }
+
+/* ── Features ────────────────────────────── */
+.features-section { background: #f8fafc; padding: 80px 0; }
+.feature-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 32px 24px;
+  border: 1px solid #e2e8f0;
+  height: 100%;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.feature-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #10b981, #3b82f6);
+  transform: scaleX(0);
+  transition: transform 0.3s;
+}
+.feature-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.08); }
+.feature-card:hover::after { transform: scaleX(1); }
+.feature-icon { font-size: 2.5rem; margin-bottom: 16px; }
+.feature-title { font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 1.2rem; color: #1e293b; }
+
+/* ── Subjects ────────────────────────────── */
+.subjects-section { padding: 80px 0; }
+.subject-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 2px solid;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+}
+.subject-pill:hover { transform: scale(1.05); }
+
+/* ── Testimonials ────────────────────────── */
+.testimonials-section { background: linear-gradient(135deg, #f0fdf4, #eff6ff); padding: 80px 0; }
+.testimonial-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  height: 100%;
+}
+.testimonial-avatar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+}
+.stars { color: #f59e0b; font-size: 1.1rem; }
+
+/* ── Animations ─────────────────────────── */
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-12px); }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════════════════════════════════
+     HERO SECTION
+══════════════════════════════════════════ -->
+<section class="hero-section">
+  <div class="container py-5 position-relative">
+    <div class="row align-items-center g-5">
+
+      <!-- Left: Text -->
+      <div class="col-lg-6">
+        <div class="hero-badge">
+          <span>🇮🇳</span> Made for Rural India · Powered by AI
+        </div>
+        <h1 class="hero-title">
+          Empowering<br/>
+          <span class="highlight">Rural India</span><br/>
+          Through Intelligent Learning
+        </h1>
+        <p class="hero-subtitle mt-3">
+          An AI-powered adaptive learning platform that brings quality education to every village in Karnataka.
+          Learn at your own pace. In your own language. For free.
+        </p>
+        <div class="hero-cta d-flex flex-wrap gap-3 mt-4">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-hero-primary">
+            🚀 Start Learning Free
+          </a>
+          <a href="{{ url_for('quiz.quiz_list') }}" class="btn btn-hero-outline">
+            📝 Try a Quiz
+          </a>
+        </div>
+        <!-- Trust badges -->
+        <div class="mt-4 d-flex flex-wrap gap-3">
+          <span class="text-white-50 small"><i class="bi bi-shield-check text-success"></i> 100% Free</span>
+          <span class="text-white-50 small"><i class="bi bi-translate text-warning"></i> 3 Languages</span>
+          <span class="text-white-50 small"><i class="bi bi-phone text-info"></i> Mobile Friendly</span>
+          <span class="text-white-50 small"><i class="bi bi-wifi-off text-danger"></i> Low Bandwidth</span>
+        </div>
+      </div>
+
+      <!-- Right: Floating Cards -->
+      <div class="col-lg-6 d-none d-lg-block">
+        <div class="d-flex flex-column gap-3">
+          <div class="hero-float-card">
+            <div class="d-flex align-items-center gap-3">
+              <span style="font-size:2rem">🎯</span>
+              <div>
+                <div class="fw-bold">Adaptive Quiz Engine</div>
+                <div class="small opacity-75">Difficulty adjusts to your level automatically</div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-float-card ms-4">
+            <div class="d-flex align-items-center gap-3">
+              <span style="font-size:2rem">🤖</span>
+              <div>
+                <div class="fw-bold">AI Learning Paths</div>
+                <div class="small opacity-75">Personalized recommendations for every student</div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-float-card">
+            <div class="d-flex align-items-center gap-3">
+              <span style="font-size:2rem">🏆</span>
+              <div>
+                <div class="fw-bold">Gamified Learning</div>
+                <div class="small opacity-75">Earn badges, coins & climb leaderboards</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     STATS COUNTER
+══════════════════════════════════════════ -->
+<section class="stats-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number" data-target="500">0</div>
+          <div class="stat-label">📚 Students Learning</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number" data-target="25">0</div>
+          <div class="stat-label">🏫 Schools Connected</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number" data-target="1200">0</div>
+          <div class="stat-label">📝 Quizzes Attempted</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number" data-target="6">0</div>
+          <div class="stat-label">🏘️ Villages Reached</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FEATURES GRID
+══════════════════════════════════════════ -->
+<section class="features-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill mb-3">WHY RURALLEARN?</span>
+      <h2 class="section-title">Everything a Rural Student Needs</h2>
+      <p class="text-muted">Built with ❤️ keeping India's village students, parents and teachers in mind.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <div class="feature-title">AI-Powered Personalization</div>
+          <p class="text-muted small mt-2">Our AI engine detects your weak topics, predicts your next score, and recommends exactly what you should study next.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon">📈</div>
+          <div class="feature-title">Adaptive Difficulty</div>
+          <p class="text-muted small mt-2">Quizzes automatically scale Easy → Medium → Hard based on your real-time performance. Always the right challenge.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <div class="feature-title">3-Language Support</div>
+          <p class="text-muted small mt-2">Learn in English, हिंदी, or ಕನ್ನಡ. One tap to switch. No barrier to education.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <div class="feature-title">Mobile + Low Bandwidth</div>
+          <p class="text-muted small mt-2">Works on ₹5,000 Android phones. Low-data mode. Offline quiz caching. Designed for villages, not cities.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon">👩‍🏫</div>
+          <div class="feature-title">Teacher Dashboard</div>
+          <p class="text-muted small mt-2">Teachers create quizzes, monitor student progress, and get analytics — all without technical expertise.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon">🏆</div>
+          <div class="feature-title">Gamification & Badges</div>
+          <p class="text-muted small mt-2">Earn coins, unlock badges, climb the village leaderboard. Learning becomes as engaging as a game.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SUBJECTS
+══════════════════════════════════════════ -->
+<section class="subjects-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="section-title">Subjects Available</h2>
+      <p class="text-muted">Covering all core subjects from Class 6 to Class 12</p>
+    </div>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      <a href="{{ url_for('quiz.quiz_list', subject='Math') }}"     class="subject-pill" style="color:#065f46;border-color:#10b981;background:#f0fdf4">➕ Mathematics</a>
+      <a href="{{ url_for('quiz.quiz_list', subject='Science') }}"  class="subject-pill" style="color:#1e40af;border-color:#3b82f6;background:#eff6ff">🔬 Science</a>
+      <a href="{{ url_for('quiz.quiz_list', subject='English') }}"  class="subject-pill" style="color:#7c3aed;border-color:#8b5cf6;background:#f5f3ff">📖 English</a>
+      <a href="{{ url_for('quiz.quiz_list', subject='Reasoning') }}"class="subject-pill" style="color:#92400e;border-color:#f59e0b;background:#fffbeb">🧩 Reasoning</a>
+      <a href="{{ url_for('quiz.quiz_list', subject='Digital') }}"  class="subject-pill" style="color:#be185d;border-color:#ec4899;background:#fdf2f8">💻 Digital Literacy</a>
+      <a href="{{ url_for('quiz.quiz_list', subject='History') }}"  class="subject-pill" style="color:#9a3412;border-color:#f97316;background:#fff7ed">📜 History</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     TESTIMONIALS
+══════════════════════════════════════════ -->
+<section class="testimonials-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="section-title">Voices from the Villages</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="testimonial-card">
+          <div class="stars mb-2">★★★★★</div>
+          <p class="text-muted">"RuralLearn helped me improve my Math marks from 45% to 82% in just 2 months. The AI suggestions were spot-on!"</p>
+          <div class="d-flex align-items-center gap-3 mt-3">
+            <div class="testimonial-avatar" style="background:linear-gradient(135deg,#10b981,#3b82f6)">P</div>
+            <div><div class="fw-bold">Priya Devi</div><div class="small text-muted">Class 8 · Hunsur, Mysuru</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="testimonial-card">
+          <div class="stars mb-2">★★★★★</div>
+          <p class="text-muted">"As a teacher with 40 students, I couldn't track everyone. Now the teacher dashboard shows me exactly who needs help."</p>
+          <div class="d-flex align-items-center gap-3 mt-3">
+            <div class="testimonial-avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">R</div>
+            <div><div class="fw-bold">Rajesh Kumar</div><div class="small text-muted">Math Teacher · Govt. School Hunsur</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="testimonial-card">
+          <div class="stars mb-2">★★★★☆</div>
+          <p class="text-muted">"My son uses this even with 2G internet. The Kannada language option is excellent — he understands everything now."</p>
+          <div class="d-flex align-items-center gap-3 mt-3">
+            <div class="testimonial-avatar" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)">S</div>
+            <div><div class="fw-bold">Savitha Gowda</div><div class="small text-muted">Parent · Piriyapatna, Mysuru</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FINAL CTA
+══════════════════════════════════════════ -->
+<section style="background:linear-gradient(135deg,#065f46,#1e3a8a);padding:80px 0;">
+  <div class="container text-center text-white">
+    <h2 class="section-title text-white mb-3">Ready to Start Your Journey? 🚀</h2>
+    <p class="opacity-75 mb-4">Join hundreds of rural students already learning smarter with AI.</p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-hero-primary btn-lg">
+        🎓 Register as Student
+      </a>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-hero-outline btn-lg">
+        👩‍🏫 Register as Teacher
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Counter animation
+function animateCounters() {
+  document.querySelectorAll('[data-target]').forEach(counter => {
+    const target = +counter.getAttribute('data-target');
+    const duration = 2000;
+    const step = target / (duration / 16);
+    let current = 0;
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) { current = target; clearInterval(timer); }
+      counter.textContent = Math.floor(current) + (target >= 100 ? '+' : '');
+    }, 16);
+  });
+}
+// Trigger on scroll into view
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { animateCounters(); observer.disconnect(); } });
+});
+document.querySelector('.stats-section') && observer.observe(document.querySelector('.stats-section'));
+</script>
+{% endblock %}
